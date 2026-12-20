@@ -1,51 +1,55 @@
-# 随机过程期末作业　次日光伏功率预测
+# 随机过程期末作业 · 次日光伏功率预测
 
-小组组织 [TJ-Stochastic-PV](https://github.com/TJ-Stochastic-PV) · [Wanxiang 项目仓库](https://github.com/TJ-Stochastic-PV/Wanxiang) · [路线 B 版本](https://github.com/TJ-Stochastic-PV/Wanxiang/tree/pvod-reproduction-2026)
+[实验报告（PDF）](实验报告.pdf) · [第三题预测入口](第三题/solution.py)
 
-实验报告见 [PDF](实验报告.pdf) 和 [Markdown](实验报告.md)。第三题最终评测文件为 [q3/solution.py](q3/solution.py)。所有命令从本文件所在目录开始，在 Windows PowerShell 中执行。各题采用独立环境。
+| 题目 | 实验内容 | 运行入口 |
+| --- | --- | --- |
+| [第一题](第一题/) | 复现滚动预测，核算验证集和测试集误差 | [reproduce.py](第一题/reproduce.py) |
+| [第二题](第二题/) | 比较四种方法，分析辐照变化、预测时距和典型误差 | [compare.py](第二题/compare.py) |
+| [第三题](第三题/) | 比较历史残差校准与三状态模型，验证天气变化对预测的影响 | [run.py](第三题/run.py) |
 
-## 第一题
+## 运行环境
 
-A 组员运行环境为 Windows 11 x64、CPython 3.13.11。原项目提交 065315cc5542dcdc6963332a47c5f21e691dbae8。A交付/q1/vendor 保留项目子集、许可证与 dataset/PVOD/station00.csv。完整依赖见 A交付/requirements.txt。安装 StatsForecast 2.0.2 时若无适用的二进制包，需 C++ 构建工具。
+克隆完整仓库，在 `小组提交` 目录打开 PowerShell。以下命令按 Windows 11 编写。绘图使用微软雅黑。第一题使用 Python 3.13.11，第二、三题共用 Python 3.11.9。第三题可单独运行。
+
+### 第一题
+
+直接使用仓库中的 [工作流和原始数据](../packages/energy-expert/)，复现版本为 [pvod-reproduction-2026](https://github.com/TJ-Stochastic-PV/Wanxiang/tree/pvod-reproduction-2026)。若 StatsForecast 2.0.2 需要从源码编译，请安装 C++ 构建工具。
 
 ~~~powershell
-python -m venv .venvA
-& ./.venvA/Scripts/python.exe -m pip install -r A交付/requirements.txt
-& ./.venvA/Scripts/python.exe A交付/q1/reproduce.py
+py -3.13 -m venv .venv313
+& ./.venv313/Scripts/python.exe -m pip install -r 第一题/requirements.txt
+& ./.venv313/Scripts/python.exe 第一题/reproduce.py
 ~~~
 
-脚本配置 PYTHONPATH，固定 PYTHONHASHSEED=0 和单线程，搜索种子 0、抽图种子 42。执行 quickstart 和 pvod_models_pipeline，参数为 --models SeasonalNaive AutoRidge --h 96 --step 96 --season-length 96 --num-samples 3 --top-k 2 --plot --output raw。重跑会刷新原始记录。可直接使用下方的独立核算命令检查已附预测。原始日志见 A交付/q1/run.log，选型见 raw/selection.json，验证与测试汇总见 metrics.csv。
+脚本依次运行示例、滚动预测和误差核算。每个窗口预测 96 点，步长 96 点。逐点预测保存在 `第一题/raw`，汇总见 `第一题/metrics.csv`。
 
-## 第二题与第三题预实验
+### 第二题
 
-B 原实验环境为 Python 3.13.5，版本见 B部分/requirements.txt。下方核算和分析也在 Python 3.11.9、NumPy 2.4.6、pandas 3.0.3、Matplotlib 3.11.0 下通过。使用中文字体微软雅黑。选用 Python 3.11.9 时从提交目录执行以下命令。
+先运行第一题生成预测数据。以下前三行也用于单独运行第三题。
 
 ~~~powershell
-python -m venv .venvC
-$pvPython = (Resolve-Path ./.venvC/Scripts/python.exe).Path
-& $pvPython -m pip install -r q3/requirements.txt
-& $pvPython A交付/q1/audit.py
-& $pvPython A交付/q2/run_q2.py
-& $pvPython B部分/q2/compare.py
-& $pvPython A交付/q3_extra/preexperiment.py
-& $pvPython A交付/q3_extra/quarters.py
-& $pvPython B部分/q3/ablate.py
-& $pvPython B部分/q2/verify.py
+py -3.11 -m venv .venv311
+$python = (Resolve-Path ./.venv311/Scripts/python.exe).Path
+& $python -m pip install -r 第三题/requirements.txt
+& $python 第二题/compare.py
+& $python 第二题/verify.py
 ~~~
 
-A交付/q2 是三法时距比较。报告采用 B部分/q2 的四法比较和四法平均误差最大窗口，见 scores.csv、windows.csv、sensitivity.csv 和 case.csv。A交付/q3_extra 与 B部分/q3 为残差预实验，读取 q3/baseline.py 和 q3/train.csv，四季对照见 B部分/q3/summary.csv。第二、三题均为确定性计算。
+第二题目录中，`scores.csv` 汇总四种方法的误差，`sensitivity.csv` 记录逐窗剔除结果，`case.csv` 保存误差最大的窗口。
 
-## 第三题正式方法
+### 第三题
 
-延用上面的 Python 3.11.9 环境。原始 run.py 从工作目录加载 train.csv，先进入 q3。
+使用上方 Python 3.11 环境。默认验证运行前两行即可，其余命令依次复现残差预实验、滚动评估、平移窗口检验和案例图。
 
 ~~~powershell
-Push-Location q3
-& $pvPython run.py
-& $pvPython evaluate.py
-& $pvPython window_check.py
-& $pvPython plot.py
+Push-Location 第三题
+& $python run.py
+& $python ablate.py
+& $python evaluate.py
+& $python window_check.py
+& $python plot.py
 Pop-Location
 ~~~
 
-默认自测结果为 SeasonalNaive 2.4727%、solution 1.1965%。教师文件接口为在 q3 目录执行 python run.py 输入目录 输出.csv，输入目录含 history.csv 与 forecast.csv。评分仅依赖 NumPy 和 pandas。baseline.py 保留课程原版，previous.py 用于旧版对照。results/summary.csv 和 sites.csv 为分时段和分站 nMAE（%），daily.csv 各列均值对应 915 个场站日汇总。lower 与 upper 为阈值 0.180、0.190 的敏感性实验。fixed_model_days.csv 为 354 个去重样本，windows.csv 为 30 组平移窗口。预测记录 predictions.csv.gz 的单位为 MW。
+默认验证的三站平均 nMAE 为 1.1965%，前日同期为 2.4727%。滚动评估见 `第三题/results/summary.csv`。课程评测在第三题目录执行 `python run.py 输入目录 输出.csv`，输入目录包含 `history.csv` 与 `forecast.csv`。

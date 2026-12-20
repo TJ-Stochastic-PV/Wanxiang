@@ -1,5 +1,0 @@
- model weight_policy  n_origins  n_predictions      mae     rmse  mean_mase
-weekly        frozen          5             35 0.000000 0.000000        NaN
- daily        frozen          5             35 2.285714 2.828427        NaN
-Selected: weekly
-Reports: outputs\quickstart
