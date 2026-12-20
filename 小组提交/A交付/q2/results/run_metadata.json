@@ -1,0 +1,22 @@
+{
+  "q1_forecast_file": "../q1/raw/test_comparison_forecasts.csv",
+  "source_file": "../q1/vendor/dataset/PVOD/station00.csv",
+  "n_windows": 32,
+  "n_points_per_method": 3072,
+  "methods": [
+    "SeasonalNaive",
+    "AutoRidge",
+    "SeasonalMedian7"
+  ],
+  "horizon": 96,
+  "scenes": {
+    "前48点（前12小时）": "lead 1-48（含白天与夜间）",
+    "后48点（后12小时）": "lead 49-96（含白天与夜间）"
+  },
+  "worst_window": {
+    "unique_id": "PVOD",
+    "origin": "2019-06-03 17:30:00",
+    "mean_abs_error": 0.7543801042579444,
+    "path": "worst_window.png"
+  }
+}

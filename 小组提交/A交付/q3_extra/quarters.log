@@ -1,0 +1,8 @@
+         SeasonalNaive  original  uncalibrated  calibrated
+quarter                                                   
+1             3.014583  2.541140      2.541140    2.459764
+2             7.632040  2.646263      2.646263    3.146973
+3             3.200887  2.710012      2.710012    2.728536
+4             2.472688  1.838348      1.838348    1.904772
+Improved cases: 23 of 48
+Mean over 48 equally weighted cases: {'SeasonalNaive': 4.08005, 'original': 2.433941, 'uncalibrated': 2.433941, 'calibrated': 2.560012}

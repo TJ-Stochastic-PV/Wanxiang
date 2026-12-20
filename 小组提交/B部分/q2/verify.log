@@ -1,0 +1,8 @@
+﻿validation SeasonalNaive 3072 max delta 0.0
+validation AutoRidge 3072 max delta 8.881784197001252e-16
+test SeasonalNaive 3072 max delta 0.0
+test AutoRidge 3072 max delta 4.440892098500626e-16
+  scene  n  Mean7_beats_previous  mean_difference   loo_min   loo_max
+changed 16                    14        -0.131777 -0.171131 -0.104728
+similar 16                     6         0.087227  0.061555  0.109844
+PASS: shared forecasts, four-method scores, sensitivity and ablations.

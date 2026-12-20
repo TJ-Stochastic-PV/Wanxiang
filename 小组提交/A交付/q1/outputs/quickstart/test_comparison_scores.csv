@@ -1,0 +1,4 @@
+model,weight_policy,n_origins,n_predictions,mae,rmse,mean_mase
+weekly,frozen,5,35,0.0,0.0,
+MedianEnsemble,prediction_ensemble,5,35,0.0,0.0,
+WeightedEnsemble,prediction_ensemble,5,35,0.0,0.0,
